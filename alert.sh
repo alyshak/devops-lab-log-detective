@@ -17,8 +17,10 @@ pct=$(awk -v b="$bad" -v t="$total" 'BEGIN { printf "%.2f", (t ? 100 * b / t : 0
 if awk -v p="$pct" -v th="$threshold" 'BEGIN { exit !(p > th) }'; then too_high=true; else too_high=false; fi
 
 # ---------- TODO: the decision ----------
-# If $too_high is true:  print   ALERT: <pct>% of requests failed with 5xx (<bad> of <total>), threshold <threshold>%
-#                        and exit 1
-# Otherwise:             print   OK: <pct>% 5xx (<bad> of <total>), threshold <threshold>%
-#                        and exit 0
-# Shape:   if [ "$too_high" = true ]; then ... ; else ... ; fi
+ if [ "$too_high" = true ]; then
+ echo "Alert, failed with 1% threshold"
+ exit 1
+else
+ echo "Ok"
+ exit 0
+fi

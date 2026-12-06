@@ -31,6 +31,10 @@ awk '{print $1}' "$log" | sort | uniq -c | sort -k1,1nr -k2,2 | head -5 | awk '{
 # use an awk that keeps only the 5xx lines and prints the path:   awk '$9 ~ /^5/ {print $7}'
 echo "TOP_5XX_PATHS"
 
+awk '$9 ~ /^5/ {print $7}' "$log" |
+    sort | uniq -c | sort -k1,1nr -k2,2 |
+    awk 'NR <= 5 {print $1, $2}'
+
 # ---------- TODO 2: PEAK_5XX_MINUTE, the minute with the most 5xx, and its count ----------
 # The same idea again, with three differences:
 #   - print the minute of each 5xx line:   awk '$9 ~ /^5/ {print substr($4,14,5)}'    (prints HH:MM)
@@ -39,4 +43,11 @@ echo "TOP_5XX_PATHS"
 # When the log has no 5xx at all, the pipeline prints nothing. The last line below handles that:
 # it prints your pipeline's line, or "PEAK_5XX_MINUTE none 0" when there is none.
 # Put your pipeline in place of  true  (keep the  | { ... }  part).
-true | { read -r line || true; echo "${line:-PEAK_5XX_MINUTE none 0}"; }
+
+awk '$9 ~ /^5/ {print substr($4, 14, 5)}' "$log" |
+    sort |
+    uniq -c |
+    sort -k1,1nr -k2,2 |
+    awk 'NR == 1 {print "PEAK_5XX_MINUTE", $2, $1}' |
+    { read -r line || true; echo "${line:-PEAK_5XX_MINUTE none 0}"; }
+
